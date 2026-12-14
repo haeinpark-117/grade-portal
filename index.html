@@ -159,6 +159,15 @@
     .dotplot .d{transition:transform .7s cubic-bezier(.22,1,.36,1),opacity .4s}
     .gtip{position:absolute;top:0;pointer-events:none;background:#111;color:#fff;border-radius:10px;padding:6px 10px;font:600 12px var(--sans);white-space:nowrap;transform:translate(-50%,-100%);opacity:0;transition:opacity .15s;z-index:2}
     .gtip b{font:800 13px var(--grot)}.gtip .g{color:#22ff5e}
+    /* v13 distribution: my section / all sections */
+    .dseg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px;gap:2px}
+    .dseg button{border:0;background:transparent;font:700 12.5px var(--sans);padding:5px 12px;border-radius:999px;cursor:pointer;color:var(--ink-2);min-height:28px}
+    .dseg button.on{background:var(--ink);color:#fff}
+    .dmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-2px 0 4px}
+    .dlg{display:flex;gap:12px;font:600 12px var(--sans);color:var(--ink-2)}
+    .dlg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+    .dotplot .do{transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .35s}
+    .dotplot .dm{transition:transform .7s cubic-bezier(.22,1,.36,1),opacity .4s,fill .35s}
     .gchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
     .gchips button{font:800 14px var(--grot);border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;transition:background .2s,color .2s,transform .15s}
     .gchips button:active{transform:scale(.95)}
@@ -259,7 +268,7 @@
       needTxt: function (n) { return '남은 출석·과제·발표·기말에서 평균 약 ' + n + '%가 필요할 것으로 예측됩니다.'; },
       needNo: '남은 부분을 모두 만점 받아도 닿지 않을 것으로 예측됩니다.', needDone: '이미 도달한 것으로 예측됩니다.',
       estNote: '예측값입니다. 주간과제처럼 전체 개수가 정해지지 않은 항목은 학기 진행률만큼만 반영하고 나머지를 남은 비중으로 추정했습니다. 실제 과제 수와 점수에 따라 달라질 수 있습니다.',
-      attLeft: function (n) { return '남은 출석 ' + n + '회'; }, waLeft: '남은 주간과제', binN: function (a, b, n) { return a + '–' + b + ' · ' + n + '명'; },
+      attLeft: function (n) { return '남은 출석 ' + n + '회'; }, waLeft: '남은 주간과제', binN: function (a, b, n) { return a + '–' + b + ' · ' + n + '명'; }, mySec: '내 분반', allSec: '전체', otherSec: '다른 분반',
       cats: { ATTP: '출석·참여', WA: '과제', GP: '조별 과제', MID: '중간고사', FE: '기말고사', ATT: '출석', ME: '중간고사', FP: '기말 프로젝트' }
     },
     en: {
@@ -275,7 +284,7 @@
       needTxt: function (n) { return 'You would need about ' + n + '% on average across the remaining attendance, assignments, presentation and final.'; },
       needNo: 'Likely out of reach even with full marks on everything left.', needDone: 'Likely already reached.',
       estNote: 'This is an estimate. For parts whose total count is not fixed (like weekly assignments), only the share of the semester that has passed is counted; the rest is treated as remaining. Actual results depend on the real number of assignments and your scores.',
-      attLeft: function (n) { return 'Attendance left (' + n + ')'; }, waLeft: 'Weekly work left', binN: function (a, b, n) { return a + '–' + b + ' · ' + n; },
+      attLeft: function (n) { return 'Attendance left (' + n + ')'; }, waLeft: 'Weekly work left', binN: function (a, b, n) { return a + '–' + b + ' · ' + n; }, mySec: 'My section', allSec: 'All', otherSec: 'Other section',
       cats: { ATTP: 'Attendance & Participation', WA: 'Assignments', GP: 'Group Project', MID: 'Midterm', FE: 'Final Exam', ATT: 'Attendance', ME: 'Midterm', FP: 'Final Project' }
     }
   };
@@ -541,8 +550,12 @@
 
     // ── histogram ──
     if (data.distribution && data.distribution.length >= 3 && current !== null) {
-      h += '<div class="sec chart"><div class="secHead"><h3>' + t('hDist') + '</h3><span class="eyebrow">n = ' + data.distribution.length + '</span></div>';
-      h += '<div class="dotplot" id="gpDots"><div class="gtip" id="gpDTip"></div>' + buildDots(data.distribution, current) + '</div></div>';
+      var dOther = (data.distributionOther && data.distributionOther.length) ? data.distributionOther : [];
+      if (dOther.length) {
+        h += '<div class="sec chart"><div class="secHead"><h3>' + t('hDist') + '</h3><div class="dseg" id="gpDSeg"><button class="on" data-v="mine" onclick="setDistMode(\'mine\')">' + t('mySec') + '</button><button data-v="all" onclick="setDistMode(\'all\')">' + t('allSec') + '</button></div></div>';
+        h += '<div class="dmeta"><span class="eyebrow" id="gpDN">n = ' + data.distribution.length + '</span><span class="dlg" id="gpDLg" style="visibility:hidden"><span><i style="background:#2443ee"></i>' + t('mySec') + '</span><span><i style="background:#cfd2da"></i>' + t('otherSec') + '</span></span></div>';
+      } else h += '<div class="sec chart"><div class="secHead"><h3>' + t('hDist') + '</h3><span class="eyebrow">n = ' + data.distribution.length + '</span></div>';
+      h += '<div class="dotplot" id="gpDots"><div class="gtip" id="gpDTip"></div>' + buildDots(data.distribution, current, dOther) + '</div></div>';
     }
 
     // ── progress ──
@@ -676,35 +689,66 @@
     svg.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') off(); });
   }
 
-  // ② class distribution as a dot plot (one dot per student)
-  function buildDots(vals, my) {
-    var mn = Math.min.apply(null, vals.concat([my])), mx = Math.max.apply(null, vals.concat([my]));
+  // ② class distribution as a dot plot (one dot per student). `other` = current grades of the
+  // other section(s): hidden in "My section" mode, stacked on top as grey dots in "All" mode,
+  // so the student's own section keeps its shape when switching.
+  function buildDots(vals, my, other) {
+    other = other || [];
+    var all = vals.concat(other);
+    var mn = Math.min.apply(null, all.concat([my])), mx = Math.max.apply(null, all.concat([my]));
     var LO = Math.max(0, Math.min(60, Math.floor(mn / 10) * 10)), HI = Math.max(100, Math.ceil(mx / 2) * 2 + 2);
     var BW = (HI - LO) > 60 ? 4 : 2, W = 560, PL = 8, PR = 8, R = 6.2, STEP = 13;
     function X(v) { return PL + (v - LO) / (HI - LO) * (W - PL - PR); }
-    var cnt = {}, maxh = 0; for (var i = 0; i < vals.length; i++) { var k = Math.floor(vals[i] / BW) * BW; cnt[k] = (cnt[k] || 0) + 1; if (cnt[k] > maxh) maxh = cnt[k]; }
-    var BASE = 44 + (maxh + 1) * STEP, H = BASE + 50;
+    var cnt = {}, maxh = 0; for (var i = 0; i < all.length; i++) { var k = Math.floor(all[i] / BW) * BW; cnt[k] = (cnt[k] || 0) + 1; if (cnt[k] > maxh) maxh = cnt[k]; }
+    var two = other.length > 0, BASE = 44 + (maxh + 1) * STEP, H = BASE + (two ? 66 : 50);
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
     [[90, HI, 'A', '#e8ebff'], [80, 90, 'B', '#f0f2ff'], [70, 80, 'C', '#f7f8ff']].forEach(function (z) { if (z[1] <= LO) return; var a = Math.max(LO, z[0]); s += '<rect x="' + X(a) + '" y="0" width="' + (X(z[1]) - X(a)) + '" height="' + (BASE + 8) + '" fill="' + z[3] + '"/><text x="' + ((X(a) + X(z[1])) / 2) + '" y="26" text-anchor="middle" style="font:900 22px Archivo,sans-serif" fill="#2443ee" fill-opacity=".28">' + z[2] + '</text>'; });
     s += '<rect class="hl" x="0" y="34" width="' + (X(LO + BW) - X(LO)) + '" height="' + (BASE - 26) + '" rx="6" fill="#2443ee" fill-opacity=".1" opacity="0"/>';
     s += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + (BASE + 8) + '" y2="' + (BASE + 8) + '" stroke="#111" stroke-width="1.5"/>';
     for (var g = Math.ceil(LO / 10) * 10; g <= HI; g += 10) s += '<text x="' + X(g) + '" y="' + (BASE + 26) + '" font-size="12" text-anchor="middle" fill="#777">' + g + '</text>';
-    var avg = 0; for (var a2 = 0; a2 < vals.length; a2++) avg += vals[a2]; avg /= vals.length;
-    s += '<path d="M' + X(avg) + ',' + (BASE + 9) + ' l-6,9 h12 z" fill="#111"/><text x="' + X(avg) + '" y="' + (BASE + 46) + '" font-size="12" font-weight="800" text-anchor="middle" fill="#111">' + escSvg(t('cls') + ' ' + avg.toFixed(1)) + '</text>';
+    function mean(a) { var t0 = 0; for (var q = 0; q < a.length; q++) t0 += a[q]; return t0 / a.length; }
+    function mark(v, y, col, label) { return '<path d="M' + X(v) + ',' + (BASE + 9) + ' l-6,9 h12 z" fill="' + col + '"/><text x="' + X(v) + '" y="' + y + '" font-size="12" font-weight="800" text-anchor="middle" fill="' + col + '">' + escSvg(label) + '</text>'; }
+    var avg = mean(vals);
+    s += '<g class="mkM" style="transition:opacity .3s">' + mark(avg, BASE + 46, '#111', t('cls') + ' ' + avg.toFixed(1)) + '</g>';
+    if (two) { var avgA = mean(all); s += '<g class="mkA" style="opacity:0;transition:opacity .3s">' + mark(avgA, BASE + 62, '#9a9a9a', t('allSec') + ' ' + avgA.toFixed(1)) + mark(avg, BASE + 46, '#111', t('mySec') + ' ' + avg.toFixed(1)) + '</g>'; }
     var sorted = vals.slice().sort(function (a, b) { return a - b; }), st = {}, skipped = false;
     for (var d = 0; d < sorted.length; d++) {
       var v = sorted[d], kk = Math.floor(v / BW) * BW;
       if (!skipped && Math.abs(v - my) < 0.05) { skipped = true; continue; } // my own dot is drawn separately on top
       st[kk] = st[kk] || 0; var j = st[kk]++, col = v >= 90 ? '#2443ee' : v >= 80 ? '#5a6bff' : v >= 70 ? '#98a4ff' : '#c3c8dc';
-      s += '<circle class="d" r="' + R + '" fill="' + col + '" stroke="#fff" stroke-width="1.2" data-o=".9" data-t="translate(' + X(kk + BW / 2) + 'px,' + (BASE - j * STEP) + 'px)" style="opacity:0;transform:translate(' + X(kk + BW / 2) + 'px,' + (BASE + 40) + 'px);transition-delay:' + (d * 20) + 'ms"/>';
+      s += '<circle class="d dm" r="' + R + '" fill="' + col + '" data-c="' + col + '" stroke="#fff" stroke-width="1.2" data-o=".9" data-t="translate(' + X(kk + BW / 2) + 'px,' + (BASE - j * STEP) + 'px)" style="opacity:0;transform:translate(' + X(kk + BW / 2) + 'px,' + (BASE + 40) + 'px);transition-delay:' + (d * 20) + 'ms"/>';
     }
     var mk = Math.floor(my / BW) * BW, mh = st[mk] || 0, mxp = X(mk + BW / 2), myp = BASE - mh * STEP, bx = Math.max(36, Math.min(W - 36, mxp)), lbl = t('you') + ' ' + my.toFixed(1);
+    st[mk] = mh + 1;   // my dot takes a slot in its column
+    var os = other.slice().sort(function (a, b) { return a - b; });
+    for (var o = 0; o < os.length; o++) {
+      var ov = os[o], ok = Math.floor(ov / BW) * BW; st[ok] = st[ok] || 0; var oj = st[ok]++, ox = X(ok + BW / 2), oy = BASE - oj * STEP;
+      s += '<circle class="d do" r="' + R + '" fill="#cfd2da" stroke="#fff" stroke-width="1.2" data-o="0" data-t="translate(' + ox + 'px,' + oy + 'px)" data-t0="translate(' + ox + 'px,' + (oy - 26) + 'px)" style="opacity:0;transform:translate(' + ox + 'px,' + (oy - 26) + 'px)"/>';
+    }
     s += '<g class="meg" style="opacity:0;transition:opacity .4s"><circle cx="' + mxp + '" cy="' + myp + '" r="' + (R + 1.5) + '" fill="#22ff5e" stroke="#111" stroke-width="2"/>';
     s += '<rect x="' + (bx - 36) + '" y="' + (myp - 35) + '" width="72" height="22" rx="11" fill="#111"/><path d="M' + (mxp - 5) + ',' + (myp - 14) + ' L' + mxp + ',' + (myp - 8) + ' L' + (mxp + 5) + ',' + (myp - 14) + ' z" fill="#111"/>';
     s += '<text x="' + bx + '" y="' + (myp - 20) + '" font-size="12.5" font-weight="800" text-anchor="middle" fill="#22ff5e">' + escSvg(lbl) + '</text></g>';
-    window.__gpDot = { X: X, LO: LO, HI: HI, BW: BW, W: W, PL: PL, PR: PR, BASE: BASE, STEP: STEP, vals: vals };
+    window.__gpDot = { X: X, LO: LO, HI: HI, BW: BW, W: W, PL: PL, PR: PR, BASE: BASE, STEP: STEP, vals: vals, mine: vals, all: all };
     return s + '</svg>';
   }
+  // switch the dot plot between "mine" (own section) and "all" (all sections)
+  function setDistMode(mode) {
+    var dp = document.getElementById('gpDots'), G = window.__gpDot; if (!dp || !G) return;
+    var isAll = mode === 'all';
+    G.vals = isAll ? G.all : G.mine;
+    var bs = document.querySelectorAll('#gpDSeg button'); for (var b = 0; b < bs.length; b++) bs[b].classList.toggle('on', bs[b].getAttribute('data-v') === mode);
+    var n = document.getElementById('gpDN'); if (n) n.textContent = 'n = ' + G.vals.length;
+    var lg = document.getElementById('gpDLg'); if (lg) lg.style.visibility = isAll ? 'visible' : 'hidden';
+    var ms = dp.querySelectorAll('.dm'); for (var i = 0; i < ms.length; i++) ms[i].setAttribute('fill', isAll ? '#2443ee' : ms[i].getAttribute('data-c'));
+    var os = dp.querySelectorAll('.do');
+    for (var j = 0; j < os.length; j++) (function (c, j) {
+      c.setAttribute('data-o', isAll ? '.9' : '0');
+      if (isAll) { c.style.transitionDelay = (j * 10) + 'ms'; c.style.opacity = .9; c.style.transform = c.getAttribute('data-t'); }
+      else { c.style.transitionDelay = '0ms'; c.style.opacity = 0; c.style.transform = c.getAttribute('data-t0'); }
+    })(os[j], j);
+    var a = dp.querySelector('.mkA'), m = dp.querySelector('.mkM'); if (a) a.style.opacity = isAll ? 1 : 0; if (m) m.style.opacity = isAll ? 0 : 1;
+  }
+  window.setDistMode = setDistMode;
 
   // ③ progress on a real date axis (WKn-1 = Wednesday of week n, WKn-2 = the following Monday)
   var TERM_START = new Date(2026, 8, 2), TERM_WEEKS = 16;
