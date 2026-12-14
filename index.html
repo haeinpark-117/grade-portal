@@ -116,6 +116,11 @@
     .it .v.hi{background:var(--green);padding:1px 8px;border-radius:999px}
     .it .v.hi small{color:var(--ink)}
     .it.none .nm,.it.none .v{color:var(--ink-3);font-weight:500}
+    /* v12 instructor comments */
+    .cmt{margin:2px 0 8px;padding:9px 12px;background:var(--soft);border-radius:4px 12px 12px 12px;font:500 13.5px/1.55 var(--sans);color:var(--ink);white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+    .cmt b{display:block;font:800 11px var(--grot);letter-spacing:.04em;text-transform:uppercase;color:var(--blue);margin-bottom:3px}
+    .ring .cbadge{display:inline-block;margin-left:5px;padding:1px 7px;border-radius:999px;background:var(--green);color:var(--ink);font:800 10px var(--grot);vertical-align:2px}
+    .ringDetail .cmt{color:var(--ink)}
 
     /* v11 class-average comparison */
     .vs{margin:14px 0 2px}
@@ -249,7 +254,7 @@
       forecast: '이대로 가면', forecastNote: '아직 나오지 않은 항목을 지금까지의 평균으로 가정한 값입니다.', final: '최종 성적', finalNote: '모든 항목이 반영되었습니다.',
       goal: '목표 학점까지', remainAvg: '남은 항목 평균 점수', atLeast: '% 이상', unreachable: '만점을 받아도 불가', topGrade: '최고 등급입니다',
       other: '다른 코드 입력', footer: '점수는 강의 스프레드시트의 최신 데이터를 반영합니다.', lastUp: function (d) { return '마지막 업데이트 ' + d; },
-      est: '예측', above: function (d) { return '반 평균보다 ' + d + '점 높음'; }, below: function (d) { return '반 평균보다 ' + d + '점 낮음'; }, same: '반 평균과 같음', avgTick: '반 평균', details: '세부 보기 ›', noItems: '아직 점수가 없습니다', mix: '남은 비중 구성', today: '오늘', restTerm: '남은 학기', months: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+      est: '예측', above: function (d) { return '반 평균보다 ' + d + '점 높음'; }, below: function (d) { return '반 평균보다 ' + d + '점 낮음'; }, same: '반 평균과 같음', avgTick: '반 평균', details: '세부 보기 ›', noItems: '아직 점수가 없습니다', cmtLbl: '교수 코멘트', cmtNew: '코멘트', mix: '남은 비중 구성', today: '오늘', restTerm: '남은 학기', months: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
       needHead: function (g, c, r) { return g + ' (' + c + '점 이상) 받으려면 남은 약 ' + r + '%에서 평균'; },
       needTxt: function (n) { return '남은 출석·과제·발표·기말에서 평균 약 ' + n + '%가 필요할 것으로 예측됩니다.'; },
       needNo: '남은 부분을 모두 만점 받아도 닿지 않을 것으로 예측됩니다.', needDone: '이미 도달한 것으로 예측됩니다.',
@@ -265,7 +270,7 @@
       forecast: 'At this pace', forecastNote: 'Assumes your current average on everything not yet graded.', final: 'Final grade', finalNote: 'All components are in.',
       goal: 'To reach', remainAvg: 'avg. on remaining work', atLeast: '% or higher', unreachable: 'Not reachable even with full marks', topGrade: 'Highest grade',
       other: 'Enter another code', footer: 'Grades reflect the latest data from the course spreadsheet.', lastUp: function (d) { return 'Last updated ' + d; },
-      est: 'Estimate', above: function (d) { return d + ' above class avg'; }, below: function (d) { return d + ' below class avg'; }, same: 'Same as class avg', avgTick: 'Class avg', details: 'Details ›', noItems: 'No scores yet', mix: 'What is left', today: 'Today', restTerm: 'Rest of term', months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      est: 'Estimate', above: function (d) { return d + ' above class avg'; }, below: function (d) { return d + ' below class avg'; }, same: 'Same as class avg', avgTick: 'Class avg', details: 'Details ›', noItems: 'No scores yet', cmtLbl: 'Instructor comment', cmtNew: 'Comment', mix: 'What is left', today: 'Today', restTerm: 'Rest of term', months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
       needHead: function (g, c, r) { return 'For ' + g + ' (' + c + '+), average on the remaining ~' + r + '%'; },
       needTxt: function (n) { return 'You would need about ' + n + '% on average across the remaining attendance, assignments, presentation and final.'; },
       needNo: 'Likely out of reach even with full marks on everything left.', needDone: 'Likely already reached.',
@@ -530,7 +535,8 @@
       if (!dim) h += '<circle class="fg" cx="46" cy="46" r="34" fill="none" stroke="#2443ee" stroke-width="9" stroke-linecap="round" transform="rotate(-90 46 46)" stroke-dasharray="' + RC.toFixed(2) + '" stroke-dashoffset="' + RC.toFixed(2) + '" data-off="' + (RC * (1 - Math.max(0, Math.min(100, pct)) / 100)).toFixed(2) + '"/>';
       if (!dim && typeof cc.classAvgPct === 'number') { var an = (Math.max(0, Math.min(100, cc.classAvgPct)) / 100 * 360 - 90) * Math.PI / 180; h += '<line x1="' + (46 + 27 * Math.cos(an)).toFixed(1) + '" y1="' + (46 + 27 * Math.sin(an)).toFixed(1) + '" x2="' + (46 + 41 * Math.cos(an)).toFixed(1) + '" y2="' + (46 + 41 * Math.sin(an)).toFixed(1) + '" class="avgT" stroke="#111" stroke-width="3" stroke-linecap="round"/>'; }
       h += '<text x="46" y="52" text-anchor="middle" style="font:900 18px Archivo,sans-serif" fill="#111">' + (dim ? '&mdash;' : Math.round(pct) + '%') + '</text></svg>';
-      h += '<div class="rn">' + esc(pfx) + '</div><div class="rk">' + esc(catName(pfx, cc.name)) + ' · ' + cc.weight + '%</div><span class="more">' + t('details') + '</span></div>';
+      var hasC = false; for (var ci = 0; ci < cc.items.length; ci++) if (cc.items[ci].comment) hasC = true;
+      h += '<div class="rn">' + esc(pfx) + (hasC ? '<span class="cbadge">' + t('cmtNew') + '</span>' : '') + '</div><div class="rk">' + esc(catName(pfx, cc.name)) + ' · ' + cc.weight + '%</div><span class="more">' + t('details') + '</span></div>';
     }
     h += '</div><div class="ringLegend"><i></i>' + t('avgTick') + '</div><div id="ringDetail"></div></div>';
 
@@ -588,6 +594,7 @@
     for (var m = 0; m < cc.items.length; m++) {
       var im = cc.items[m], has = im.score !== null && im.score !== '' && !isNaN(parseFloat(im.score));
       h += '<div class="it' + (has ? '' : ' none') + '"><span class="nm">' + esc(itemName(im.name)) + '</span>' + (has ? (im.max > 0 ? '<span class="v num">' + fmt(parseFloat(im.score)) + '<small>/' + fmt(im.max) + '</small></span>' : '<span class="v num">+' + fmt(parseFloat(im.score)) + '</span>') : '<span class="v">&mdash;</span>') + '</div>';
+      if (im.comment) h += '<div class="cmt"><b>' + t('cmtLbl') + '</b>' + esc(im.comment) + '</div>';
     }
     document.getElementById('ringDetail').innerHTML = h + '</div>';
   }
