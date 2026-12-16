@@ -159,6 +159,17 @@
     .dotplot .d{transition:transform .7s cubic-bezier(.22,1,.36,1),opacity .4s}
     .gtip{position:absolute;top:0;pointer-events:none;background:#111;color:#fff;border-radius:10px;padding:6px 10px;font:600 12px var(--sans);white-space:nowrap;transform:translate(-50%,-100%);opacity:0;transition:opacity .15s;z-index:2}
     .gtip b{font:800 13px var(--grot)}.gtip .g{color:#22ff5e}
+    /* v14 final grade: rounded final score + rounding beneficiary */
+    .rawl{font:600 13.5px var(--sans);color:var(--ink-3);min-height:22px;margin-top:2px}
+    .rawl s{color:var(--ink-3)}
+    .rbon{display:inline-block;margin-left:7px;padding:2px 9px;border-radius:999px;background:var(--green);color:var(--ink);font:800 12px var(--grot);opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}
+    .rbon.dn{background:#eee;color:#777}
+    .rbon.on{opacity:1;transform:none}
+    .benB{margin-top:12px;border-radius:14px;background:var(--ink);color:#fff;padding:12px 14px;display:flex;gap:12px;align-items:center;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s}
+    .benB.on{opacity:1;transform:none}
+    .benB .ic{flex:none;width:34px;height:34px;border-radius:50%;background:var(--green);color:var(--ink);display:grid;place-items:center;font:900 16px var(--grot)}
+    .benB b{display:block;font:800 15px var(--grot);color:var(--green)}
+    .benB span{font:500 13px var(--sans);color:#ddd}
     /* v13 distribution: my section / all sections */
     .dseg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px;gap:2px}
     .dseg button{border:0;background:transparent;font:700 12.5px var(--sans);padding:5px 12px;border-radius:999px;cursor:pointer;color:var(--ink-2);min-height:28px}
@@ -268,7 +279,7 @@
       needTxt: function (n) { return '남은 출석·과제·발표·기말에서 평균 약 ' + n + '%가 필요할 것으로 예측됩니다.'; },
       needNo: '남은 부분을 모두 만점 받아도 닿지 않을 것으로 예측됩니다.', needDone: '이미 도달한 것으로 예측됩니다.',
       estNote: '예측값입니다. 주간과제처럼 전체 개수가 정해지지 않은 항목은 학기 진행률만큼만 반영하고 나머지를 남은 비중으로 추정했습니다. 실제 과제 수와 점수에 따라 달라질 수 있습니다.',
-      attLeft: function (n) { return '남은 출석 ' + n + '회'; }, waLeft: '남은 주간과제', binN: function (a, b, n) { return a + '–' + b + ' · ' + n + '명'; }, mySec: '내 분반', allSec: '전체', otherSec: '다른 분반',
+      attLeft: function (n) { return '남은 출석 ' + n + '회'; }, waLeft: '남은 주간과제', binN: function (a, b, n) { return a + '–' + b + ' · ' + n + '명'; }, mySec: '내 분반', allSec: '전체', otherSec: '다른 분반', finTotal: '최종 점수', finGrade: '최종 등급', rawLbl: '원점수', rBonus: '반올림 보너스', rRound: '반올림', benT: '반올림 수혜자', benD: function (a, b) { return '반올림 덕분에 등급이 올라갔습니다: ' + a + ' → ' + b; },
       cats: { ATTP: '출석·참여', WA: '과제', GP: '조별 과제', MID: '중간고사', FE: '기말고사', ATT: '출석', ME: '중간고사', FP: '기말 프로젝트' }
     },
     en: {
@@ -284,7 +295,7 @@
       needTxt: function (n) { return 'You would need about ' + n + '% on average across the remaining attendance, assignments, presentation and final.'; },
       needNo: 'Likely out of reach even with full marks on everything left.', needDone: 'Likely already reached.',
       estNote: 'This is an estimate. For parts whose total count is not fixed (like weekly assignments), only the share of the semester that has passed is counted; the rest is treated as remaining. Actual results depend on the real number of assignments and your scores.',
-      attLeft: function (n) { return 'Attendance left (' + n + ')'; }, waLeft: 'Weekly work left', binN: function (a, b, n) { return a + '–' + b + ' · ' + n; }, mySec: 'My section', allSec: 'All', otherSec: 'Other section',
+      attLeft: function (n) { return 'Attendance left (' + n + ')'; }, waLeft: 'Weekly work left', binN: function (a, b, n) { return a + '–' + b + ' · ' + n; }, mySec: 'My section', allSec: 'All', otherSec: 'Other section', finTotal: 'Final score', finGrade: 'Final grade', rawLbl: 'Raw score', rBonus: 'rounding bonus', rRound: 'rounding', benT: 'Rounding beneficiary', benD: function (a, b) { return 'Rounding moved your grade up: ' + a + ' → ' + b; },
       cats: { ATTP: 'Attendance & Participation', WA: 'Assignments', GP: 'Group Project', MID: 'Midterm', FE: 'Final Exam', ATT: 'Attendance', ME: 'Midterm', FP: 'Final Project' }
     }
   };
@@ -517,9 +528,19 @@
     // ── summary ──
     h += '<div class="who"><div><div class="nm">' + esc(data.studentName || '') + '</div></div><div class="cd">CODE<b>' + esc(data.code || '') + '</b></div></div>';
     h += '<div class="rule"></div>';
+    window.__gpFinal = null;
+    if (current !== null && data.finalMode) {
+      // final grade: raw total is rounded to a whole number (last bonus); the letter comes from the rounded score
+      var finS = Math.round(current), benF = finS > current && letter(finS) !== letter(current);
+      window.__gpFinal = { raw: current, fin: finS, ben: benF };
+      h += '<div class="total"><div><div class="eyebrow" style="margin-bottom:10px">' + t('finTotal') + '</div><div class="big num"><span class="cu" id="gpTot" data-v="' + current.toFixed(1) + '">' + finS + '</span><small>/100</small></div></div>';
+      h += '<div class="grade"><div class="lg" id="gpLg">' + letter(finS) + '</div><div class="eyebrow">' + t('finGrade') + '</div></div></div>';
+      h += '<div class="rawl" id="gpRaw"></div>';
+      if (benF) h += '<div class="benB" id="gpBen"><div class="ic">↑</div><div><b>' + t('benT') + '</b><span>' + esc(t('benD')(letter(current), letter(finS))) + '</span></div></div>';
+    }
     if (current !== null) {
-      h += '<div class="total"><div><div class="eyebrow" style="margin-bottom:10px">' + t('total') + (tW > 0 && tW < 100 ? ' · ' + t('reflected') + ' ' + tW + '%' : '') + '</div><div class="big num"><span class="cu" id="gpTot" data-v="' + current.toFixed(1) + '">' + current.toFixed(1) + '</span><small>/100</small></div></div>';
-      h += '<div class="grade"><div class="lg" id="gpLg">' + letter(current) + '</div><div class="eyebrow">' + t('curGrade') + '</div></div></div>';
+      if (!data.finalMode) h += '<div class="total"><div><div class="eyebrow" style="margin-bottom:10px">' + t('total') + (tW > 0 && tW < 100 ? ' · ' + t('reflected') + ' ' + tW + '%' : '') + '</div><div class="big num"><span class="cu" id="gpTot" data-v="' + current.toFixed(1) + '">' + current.toFixed(1) + '</span><small>/100</small></div></div>';
+      if (!data.finalMode) h += '<div class="grade"><div class="lg" id="gpLg">' + letter(current) + '</div><div class="eyebrow">' + t('curGrade') + '</div></div></div>';
       var chips = '';
       if (data.classAvg !== null && data.classAvg !== undefined) {
         var ca = Number(data.classAvg), dv = current - ca, lo2 = Math.min(60, Math.floor(Math.min(ca, current) / 10) * 10), hi2 = Math.max(100, Math.ceil(Math.max(ca, current) / 5) * 5);
@@ -567,6 +588,7 @@
 
     // ── forecast ──
     if (current !== null) {
+      if (!data.finalMode) {
       h += '<div class="sec fc">';
       if (remainW > 0.05) {
         var proj = fixedPts + remainW * current / 100;
@@ -588,6 +610,7 @@
         h += '<div><div class="secHead" style="margin-bottom:0"><h3>' + t('hFinal') + '</h3></div><div class="projRow"><span class="big num">' + current.toFixed(1) + '</span><span class="lg">' + letter(current) + '</span></div><div class="note">' + t('finalNote') + '</div></div>';
       }
       h += '</div>';
+      }
       h += '<div class="scaleNote">A+ 97 · A0 94 · A- 90 · B+ 87 · B0 84 · B- 80 · C+ 77 · C0 74 · C- 70 · D+ 67 · D0 64 · D- 60</div>';
     }
 
@@ -619,7 +642,25 @@
   function initDash() {
     // ① total count-up + letter flip
     var tot = document.getElementById('gpTot'), lg = document.getElementById('gpLg');
-    if (tot) { var v = parseFloat(tot.getAttribute('data-v')); tot.textContent = '0.0'; gpCount(tot, v, 1, 1100, function () { if (lg) { lg.classList.remove('flip'); void lg.offsetWidth; lg.classList.add('flip'); } }); }
+    var FN = window.__gpFinal;
+    if (tot && FN) {
+      // count up to the raw total, then roll to the rounded final score; the letter flips to the final grade
+      var flipTo = function (txt) { if (!lg) return; lg.textContent = txt; lg.classList.remove('flip'); void lg.offsetWidth; lg.classList.add('flip'); };
+      tot.textContent = '0.0'; if (lg) lg.textContent = letter(FN.raw);
+      gpCount(tot, FN.raw, 1, 1100, function () {
+        flipTo(letter(FN.raw));
+        setTimeout(function () {
+          tot.textContent = String(FN.fin);
+          var d = Math.round((FN.fin - FN.raw) * 10) / 10, rw = document.getElementById('gpRaw');
+          if (rw) {
+            rw.innerHTML = t('rawLbl') + ' <s class="num">' + FN.raw.toFixed(1) + '</s>' + (d !== 0 ? '<span class="rbon' + (d < 0 ? ' dn' : '') + '">' + (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1) + ' ' + (d > 0 ? t('rBonus') : t('rRound')) + '</span>' : '');
+            var cb = rw.querySelector('.rbon'); if (cb) requestAnimationFrame(function () { requestAnimationFrame(function () { cb.classList.add('on'); }); });
+          }
+          if (letter(FN.fin) !== letter(FN.raw)) flipTo(letter(FN.fin));
+          var bn = document.getElementById('gpBen'); if (bn) setTimeout(function () { bn.classList.add('on'); }, 700);
+        }, 650);
+      });
+    } else if (tot) { var v = parseFloat(tot.getAttribute('data-v')); tot.textContent = '0.0'; gpCount(tot, v, 1, 1100, function () { if (lg) { lg.classList.remove('flip'); void lg.offsetWidth; lg.classList.add('flip'); } }); }
     var vs = document.getElementById('gpVs');
     if (vs) requestAnimationFrame(function () { requestAnimationFrame(function () { var a = parseFloat(vs.getAttribute('data-avg')), m = parseFloat(vs.getAttribute('data-me')), f = vs.querySelector('.vsFill');
       f.style.left = Math.min(a, m) + '%'; f.style.width = Math.abs(m - a) + '%'; f.style.background = m >= a ? 'var(--blue)' : '#c3c8dc'; vs.querySelector('.vsMe').style.left = m + '%'; vs.classList.add('go'); }); });
