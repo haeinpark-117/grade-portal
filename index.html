@@ -531,12 +531,13 @@
     window.__gpFinal = null;
     if (current !== null && data.finalMode) {
       // final grade: raw total is rounded to a whole number (last bonus); the letter comes from the rounded score
-      var finS = Math.round(current), benF = finS > current && letter(finS) !== letter(current);
-      window.__gpFinal = { raw: current, fin: finS, ben: benF };
+      // same as the sheet: Total is shown to 1 decimal, then rounded to a whole number
+      var raw1 = Math.round(current * 10) / 10, finS = Math.round(raw1), benF = finS > raw1 && letter(finS) !== letter(raw1);
+      window.__gpFinal = { raw: raw1, fin: finS, ben: benF };
       h += '<div class="total"><div><div class="eyebrow" style="margin-bottom:10px">' + t('finTotal') + '</div><div class="big num"><span class="cu" id="gpTot" data-v="' + current.toFixed(1) + '">' + finS + '</span><small>/100</small></div></div>';
       h += '<div class="grade"><div class="lg" id="gpLg">' + letter(finS) + '</div><div class="eyebrow">' + t('finGrade') + '</div></div></div>';
       h += '<div class="rawl" id="gpRaw"></div>';
-      if (benF) h += '<div class="benB" id="gpBen"><div class="ic">↑</div><div><b>' + t('benT') + '</b><span>' + esc(t('benD')(letter(current), letter(finS))) + '</span></div></div>';
+      if (benF) h += '<div class="benB" id="gpBen"><div class="ic">↑</div><div><b>' + t('benT') + '</b><span>' + esc(t('benD')(letter(raw1), letter(finS))) + '</span></div></div>';
     }
     if (current !== null) {
       if (!data.finalMode) h += '<div class="total"><div><div class="eyebrow" style="margin-bottom:10px">' + t('total') + (tW > 0 && tW < 100 ? ' · ' + t('reflected') + ' ' + tW + '%' : '') + '</div><div class="big num"><span class="cu" id="gpTot" data-v="' + current.toFixed(1) + '">' + current.toFixed(1) + '</span><small>/100</small></div></div>';
